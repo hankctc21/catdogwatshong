@@ -3,15 +3,19 @@
 실사용 흐름(회원가입 → 로그인 → 스토어 탐색/구매 + 커뮤니티 활동)까지 구현한  
 `Spring Boot + Thymeleaf + PostgreSQL` 기반 하이브리드 웹(커머스 + 커뮤니티) 포트폴리오 프로젝트입니다.
 
+## 팀 프로젝트에서 맡은 부분
+
+6인 교육 과정 팀 프로젝트입니다. 담당 범위는 상품 목록·정렬, 장바구니 흐름, 팀원이 구현한 기능의 연결입니다. 현재 저장소의 배포 구성과 프레임워크 버전은 이후 정리된 버전입니다.
+
+- [상품 목록과 정렬 쿼리](src/main/java/com/demo/cdmall1/domain/product/entity/ProductRepository.java)
+- [장바구니 수량 처리](src/main/java/com/demo/cdmall1/domain/order/service/CartService.java): 세션 장바구니의 수량과 재고를 비교합니다. 장바구니는 재고를 예약하지 않습니다.
+- [장바구니 회귀 테스트](src/test/java/com/demo/cdmall1/domain/order/service/CartServiceTest.java)
+
 ## Service Status
 - 현재는 PostgreSQL 기준으로 로컬/클라우드 재배포가 가능하도록 구성했습니다.
 - 무료 호스팅 후보(Render/Koyeb 등)에 맞춰 DB 의존성을 경량화했습니다.
 
-## Previous Live URL
-- **서비스 주소: `http://158.180.70.210:8080`**
-- **헬스체크: `http://158.180.70.210:8080/api/health`**
-- 현재 위 주소는 사용하지 않습니다.
-- 새 무료 클라우드 환경(Render + Neon)으로 재배포를 진행 중입니다.
+공개 데모는 현재 안내하지 않습니다. 아래 로컬 실행 절차를 사용하세요.
 
 ## Why This Project
 - 서버 사이드 렌더링(SSR) 구조에서 `스토어 도메인`과 `커뮤니티 도메인`을 한 서비스 안에서 함께 운영하는 경험을 보여주기 위해 만들었습니다.
@@ -63,7 +67,7 @@ docker compose up -d --build
 ```
 
 접속:
-- `http://158.180.70.210:8080` (위 Live URL 참고)
+- `http://localhost:8080` (상태 확인: `/api/health`)
 
 ## Local Build (IntelliJ)
 - Project SDK / Maven JDK를 `Java 21`로 맞춘 뒤 빌드하세요.
@@ -72,6 +76,14 @@ docker compose up -d --build
 ```bash
 ./mvnw -DskipTests clean compile
 ```
+
+## 장바구니 집중 테스트
+
+```bash
+./mvnw -Dtest=CartServiceTest test
+```
+
+이 테스트는 저장소를 모의 처리하므로 PostgreSQL이 필요하지 않습니다.
 
 ## Environment Variables
 - `POSTGRES_DB`

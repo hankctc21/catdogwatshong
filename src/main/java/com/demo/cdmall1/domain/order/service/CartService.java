@@ -34,16 +34,22 @@ public class CartService {
 
 	public void add(Cart cart) {
 		List<Cart> carts = getCarts();
-		boolean isExist = false;
-		for(Cart c:carts) {
-			if(c.getPno()==cart.getPno()) {
-				c.increase();
-				isExist = true;
+		for (Cart existing : carts) {
+			if (Objects.equals(existing.getPno(), cart.getPno())) {
+				Integer quantity = cart.getCount();
+				if (quantity == null || quantity < 1) {
+					throw new ProductFail.OutOfStockException();
+				}
+				long total = (long) existing.getCount() + quantity;
+				requireStock(cart.getPno(), total);
+				existing.setCount((int) total);
+				existing.setCartPrice(existing.getCount() * existing.getPrice());
+				saveCarts(carts);
+				return;
 			}
 		}
-		if(isExist==false)
-			carts.add(cart);
-		
+		requireStock(cart.getPno(), cart.getCount() == null ? 0 : cart.getCount());
+		carts.add(cart);
 		saveCarts(carts);
 	}
 
@@ -53,23 +59,35 @@ public class CartService {
 
 	public List<Cart> increase(Integer pno) {
 		List<Cart> carts = getCarts();
-		for(Cart cart:carts) {
-			if(cart.getPno()==pno) {
-				Integer count = cart.getCount()+1;
-				Integer stock = dao.readStock(pno);
-				if(count>=stock)
-					throw new ProductFail.OutOfStockException();
-				cart.increase();
+		for (Cart cart : carts) {
+			if (Objects.equals(cart.getPno(), pno)) {
+				increaseWithinStock(cart);
+				break;
 			}
 		}
 		saveCarts(carts);
 		return carts;
 	}
 
+	private void increaseWithinStock(Cart cart) {
+		requireStock(cart.getPno(), (long) cart.getCount() + 1);
+		cart.increase();
+	}
+
+	private void requireStock(Integer pno, long requested) {
+		if (pno == null || requested < 1) {
+			throw new ProductFail.OutOfStockException();
+		}
+		Integer stock = dao.readStock(pno);
+		if (stock == null || requested > stock) {
+			throw new ProductFail.OutOfStockException();
+		}
+	}
+
 	public List<Cart> decrease(Integer pno) {
 		List<Cart> carts = getCarts();
 		for(Cart cart:carts) {
-			if(cart.getPno()==pno)
+			if(Objects.equals(cart.getPno(), pno))
 				cart.decrease();
 		}
 		saveCarts(carts);

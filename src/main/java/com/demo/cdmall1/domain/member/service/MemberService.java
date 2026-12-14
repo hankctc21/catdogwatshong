@@ -22,7 +22,7 @@ import com.demo.cdmall1.web.dto.*;
 import com.demo.cdmall1.web.dto.AddressDto.Read;
 import com.demo.cdmall1.web.dto.MemberDto.*;
 
-import lombok.*;
+import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
 @Service
